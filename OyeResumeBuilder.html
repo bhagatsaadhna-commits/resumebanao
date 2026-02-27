@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProResume 2026 | 10 Free Premium Templates & AI Writer</title>
+    <!-- Tailwind CSS for Modern UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=Roboto+Mono&family=Montserrat:wght@700&family=Lora:italic,wght@0,400;1,700&family=Oswald:wght@500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PDF Generation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg-gray: #f1f5f9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-gray);
+            overflow: hidden;
+        }
+
+        /* Resume Preview Styles */
+        #resume-canvas {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.15);
+            transform-origin: top center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #1e293b;
+        }
+
+        .scroll-container {
+            height: calc(100vh - 64px);
+            overflow-y: auto;
+        }
+
+        /* --- Template Specific CSS --- */
+        
+        /* 1. Minimal */
+        .tmpl-minimal { padding: 45px; }
+        .tmpl-minimal h1 { letter-spacing: -0.05em; }
+
+        /* 2. Modern (Left Sidebar) */
+        .tmpl-modern { display: grid; grid-template-columns: 240px 1fr; min-height: 297mm; }
+        .tmpl-modern .sidebar { background: #f8fafc; padding: 40px 25px; border-right: 1px solid #e2e8f0; }
+        .tmpl-modern .main { padding: 40px; }
+
+        /* 3. Creative (Header Block) */
+        .tmpl-creative { padding: 0; }
+        .tmpl-creative header { background: var(--primary); color: white; padding: 40px; }
+        .tmpl-creative .content { padding: 40px; display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+
+        /* 4. Corporate (Traditional) */
+        .tmpl-corporate { padding: 45px; font-family: 'Times New Roman', serif; }
+        .tmpl-corporate h1 { font-family: 'Inter', sans-serif; text-transform: uppercase; border-bottom: 2px solid var(--primary); padding-bottom: 10px; color: var(--primary); }
+        .tmpl-corporate h2 { font-size: 14px; font-weight: bold; text-transform: uppercase; margin-top: 20px; border-bottom: 1px solid #ddd; }
+
+        /* 5. ATS (Parsable) */
+        .tmpl-ats { padding: 40px; font-family: Arial, sans-serif; color: #000; line-height: 1.4; max-width: 100%; }
+        .tmpl-ats h1 { text-align: center; margin-bottom: 5px; }
+        .tmpl-ats .contact-line { text-align: center; margin-bottom: 20px; font-size: 14px; }
+        .tmpl-ats h2 { border-bottom: 1px solid #000; margin-top: 20px; font-size: 16px; text-transform: uppercase; }
+
+        /* 6. Executive (Dark Header) */
+        .tmpl-executive { padding: 0; display: flex; flex-direction: column; }
+        .tmpl-executive .top-bar { background: #0f172a; color: white; padding: 40px 50px; }
+        .tmpl-executive .content { padding: 40px 50px; }
+        .tmpl-executive h2 { color: #0f172a; border-bottom: 2px solid #0f172a; display: inline-block; margin-bottom: 15px; margin-top: 25px; }
+
+        /* 7. Bold (Right Sidebar) */
+        .tmpl-bold { padding: 0; display: grid; grid-template-columns: 1fr 260px; min-height: 297mm; }
+        .tmpl-bold .main { padding: 45px; }
+        .tmpl-bold .sidebar { background: var(--primary); color: white; padding: 45px 30px; }
+        .tmpl-bold h1 { font-family: 'Oswald', sans-serif; font-size: 48px; text-transform: uppercase; line-height: 1; margin-bottom: 10px; }
+        
+        /* 8. Academic (Serif) */
+        .tmpl-academic { padding: 50px; font-family: 'Lora', serif; }
+        .tmpl-academic h1 { text-align: center; margin-bottom: 5px; font-weight: bold; }
+        .tmpl-academic .meta { text-align: center; font-style: italic; margin-bottom: 30px; font-size: 14px; }
+        .tmpl-academic h2 { text-align: center; font-size: 16px; border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-top: 25px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* 9. Tech (Monospace) */
+        .tmpl-tech { padding: 40px; font-family: 'Roboto Mono', monospace; background: #fafafa; font-size: 13px; }
+        .tmpl-tech h1 { color: var(--primary); margin-bottom: 5px; }
+        .tmpl-tech h2 { color: var(--primary); margin-top: 25px; margin-bottom: 15px; }
+        .tmpl-tech h2::before { content: '> '; color: #666; }
+        .tmpl-tech .bracket::before { content: '['; color: #999; }
+        .tmpl-tech .bracket::after { content: ']'; color: #999; }
+
+        /* 10. Compact (Dense) */
+        .tmpl-compact { padding: 30px; font-size: 13px; }
+        .tmpl-compact h1 { font-size: 24px; margin-bottom: 0; }
+        .tmpl-compact h2 { background: #f1f5f9; padding: 3px 8px; margin-top: 15px; margin-bottom: 8px; font-size: 14px; border-left: 3px solid var(--primary); }
+        .tmpl-compact .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        @media (max-width: 1200px) { #resume-canvas { transform: scale(0.75); } }
+        @media (max-width: 1024px) { body { overflow: auto; } .scroll-container { height: auto; } #resume-canvas { transform: scale(0.6); margin-top: -100px; } }
+        @media (max-width: 640px) { #resume-canvas { transform: scale(0.45); margin-top: -200px; } }
+    </style>
+</head>
+<body class="text-slate-900">
+
+    <nav class="h-16 border-b bg-white flex items-center justify-between px-6 sticky top-0 z-50 shadow-sm">
+        <div class="flex items-center gap-2">
+            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 p-2 rounded-lg text-white shadow-lg">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+            </div>
+            <h1 class="font-bold text-xl tracking-tight text-slate-800">ProResume <span class="text-blue-600">2026</span></h1>
+        </div>
+        
+        <div class="flex items-center gap-3">
+            <button onclick="resetData()" class="text-slate-500 hover:text-red-600 text-sm font-medium transition px-3 py-1 rounded hover:bg-red-50">Reset</button>
+            <button onclick="downloadPDF()" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 rounded-full font-bold flex items-center gap-2 transition shadow-lg text-sm">
+                <i data-lucide="download" class="w-4 h-4"></i> Download PDF
+            </button>
+        </div>
+    </nav>
+
+    <div class="flex flex-col lg:flex-row h-full">
+        <aside class="w-full lg:w-[420px] xl:w-[480px] bg-white border-r scroll-container p-6 shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-10">
+            <div class="space-y-8">
+                <!-- Template Chooser -->
+                <section class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100">
+                    <label class="block text-xs font-black text-indigo-900 uppercase mb-3 flex items-center gap-2">
+                        <i data-lucide="layout" class="w-4 h-4 text-indigo-600"></i> Select Design
+                    </label>
+                    <div class="relative">
+                        <select id="templateSelect" onchange="updatePreview()" class="w-full appearance-none bg-white border border-indigo-200 rounded-xl p-3 pl-4 pr-10 text-sm font-semibold focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition cursor-pointer text-slate-700">
+                            <option value="minimal">1. Minimalist (Clean & Simple)</option>
+                            <option value="modern">2. Modern Sidebar (Balanced)</option>
+                            <option value="creative">3. Creative Header (Visual)</option>
+                            <option value="corporate">4. Corporate Pro (Traditional)</option>
+                            <option value="ats">5. ATS Champion (Scanner Safe)</option>
+                            <option value="executive">6. The Director (High Impact)</option>
+                            <option value="bold">7. Bold Accent (Vibrant Sidebar)</option>
+                            <option value="academic">8. Academic CV (Formal Serif)</option>
+                            <option value="tech">9. Tech Stack (Developer)</option>
+                            <option value="compact">10. Compact One-Page (Dense)</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 absolute right-4 top-3.5 text-indigo-400 pointer-events-none"></i>
+                    </div>
+                </section>
+
+                <!-- Personal Info -->
+                <section>
+                    <h2 class="text-xs font-black uppercase text-slate-400 mb-4 tracking-widest flex items-center gap-2">
+                        <i data-lucide="user" class="w-4 h-4"></i> Personal Details
+                    </h2>
+                    <div class="grid gap-4">
+                        <div class="grid grid-cols-1 gap-4">
+                            <input type="text" id="fullName" placeholder="Full Name" oninput="updatePreview()" class="w-full border-b-2 border-slate-100 focus:border-blue-500 outline-none py-2 text-lg font-bold bg-transparent transition-colors">
+                            <input type="text" id="jobTitle" placeholder="Job Title (e.g. Project Manager)" oninput="updatePreview()" class="w-full border-b border-slate-200 focus:border-blue-500 outline-none py-2 text-sm bg-transparent">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" id="email" placeholder="Email" oninput="updatePreview()" class="w-full border-b border-slate-200 py-2 text-sm outline-none focus:border-blue-500 bg-transparent">
+                            <input type="text" id="phone" placeholder="Phone" oninput="updatePreview()" class="w-full border-b border-slate-200 py-2 text-sm outline-none focus:border-blue-500 bg-transparent">
+                            <input type="text" id="location" placeholder="City, Country" oninput="updatePreview()" class="w-full border-b border-slate-200 py-2 text-sm outline-none focus:border-blue-500 bg-transparent">
+                            <input type="text" id="linkedin" placeholder="LinkedIn/Portfolio" oninput="updatePreview()" class="w-full border-b border-slate-200 py-2 text-sm outline-none focus:border-blue-500 bg-transparent">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Summary with AI -->
+                <section class="relative">
+                    <div class="flex justify-between items-center mb-2">
+                        <h2 class="text-xs font-black uppercase text-slate-400 tracking-widest flex items-center gap-2">
+                            <i data-lucide="align-left" class="w-4 h-4"></i> Summary
+                        </h2>
+                        <button onclick="generateAISummary()" class="text-xs font-bold bg-gradient-to-r from-purple-600 to-blue-600 text-white px-3 py-1.5 rounded-full hover:shadow-lg hover:scale-105 transition-all flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> AI Generate
+                        </button>
+                    </div>
+                    <textarea id="summary" rows="4" placeholder="Write a brief professional summary..." oninput="updatePreview()" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-100 outline-none transition-all"></textarea>
+                </section>
+
+                <!-- Work History -->
+                <section>
+                    <h2 class="text-xs font-black uppercase text-slate-400 mb-4 tracking-widest flex items-center gap-2">
+                        <i data-lucide="briefcase" class="w-4 h-4"></i> Work History
+                    </h2>
+                    <div id="experience-list" class="space-y-4"></div>
+                    <button onclick="addExperience()" class="mt-4 w-full py-3 border-2 border-dashed border-slate-200 rounded-xl text-slate-500 text-xs font-bold hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50 transition flex items-center justify-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Position
+                    </button>
+                </section>
+
+                <!-- Education -->
+                <section>
+                    <h2 class="text-xs font-black uppercase text-slate-400 mb-4 tracking-widest flex items-center gap-2">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i> Education
+                    </h2>
+                    <div id="education-list" class="space-y-4"></div>
+                    <button onclick="addEducation()" class="mt-4 w-full py-3 border-2 border-dashed border-slate-200 rounded-xl text-slate-500 text-xs font-bold hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50 transition flex items-center justify-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Education
+                    </button>
+                </section>
+
+                <!-- Skills & Customization -->
+                <section class="pb-8">
+                    <h2 class="text-xs font-black uppercase text-slate-400 mb-2 tracking-widest flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4"></i> Skills & Settings
+                    </h2>
+                    <textarea id="skills" rows="3" placeholder="Skills (comma separated)" oninput="updatePreview()" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 mb-4 focus:bg-white outline-none"></textarea>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-slate-400 mb-1 block">Accent Color</label>
+                            <div class="flex items-center gap-2 h-10 border border-slate-200 rounded-lg px-2 bg-white">
+                                <input type="color" id="themeColor" value="#2563eb" oninput="updatePreview()" class="w-6 h-6 rounded border-none cursor-pointer">
+                                <span class="text-xs text-slate-500 font-mono">Pick Color</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-slate-400 mb-1 block">Font Family</label>
+                            <select id="fontSelect" onchange="updatePreview()" class="w-full h-10 border border-slate-200 rounded-lg px-2 text-xs bg-white outline-none">
+                                <option value="'Inter', sans-serif">Inter (Modern)</option>
+                                <option value="'Lora', serif">Lora (Serif)</option>
+                                <option value="'Roboto Mono', monospace">Roboto (Mono)</option>
+                                <option value="'Montserrat', sans-serif">Montserrat (Bold)</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </aside>
+
+        <!-- Preview Area -->
+        <main class="flex-1 bg-slate-200 scroll-container flex justify-center py-12 px-4">
+            <div id="resume-canvas-container">
+                <div id="resume-canvas">
+                    <!-- Resume Content Injected Here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- AI SUMMARY GENERATOR ---
+        const aiTemplates = {
+            'developer': "Innovative [Job Title] with [Years]+ years of experience in full-stack development. Proven track record of designing scalable architectures and optimizing performance. Expert in agile methodologies, committed to writing clean, maintainable code and delivering high-quality user experiences.",
+            'manager': "Results-oriented [Job Title] with extensive experience leading high-performing teams. skilled in strategic planning, project management, and operational efficiency. Demonstrated ability to drive growth and foster a collaborative work environment.",
+            'designer': "Creative [Job Title] with a passion for user-centric design and visual storytelling. Proficient in translating complex requirements into intuitive and aesthetically pleasing interfaces. Strong portfolio demonstrating expertise in branding and UI/UX.",
+            'marketing': "Dynamic [Job Title] with a history of developing successful marketing campaigns. Expert in digital strategy, content creation, and brand management. Data-driven approach to maximizing ROI and audience engagement.",
+            'default': "Motivated and dedicated [Job Title] with a strong background in the industry. Proven ability to adapt to new challenges and deliver results in fast-paced environments. Excellent communication skills and a commitment to professional growth."
+        };
+
+        function generateAISummary() {
+            const jobTitle = document.getElementById('jobTitle').value.toLowerCase();
+            const summaryBox = document.getElementById('summary');
+            
+            // Animation effect
+            const btn = document.querySelector('button[onclick="generateAISummary()"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> Writing...`;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                let template = aiTemplates['default'];
+                if (jobTitle.includes('developer') || jobTitle.includes('engineer') || jobTitle.includes('programmer')) template = aiTemplates['developer'];
+                else if (jobTitle.includes('manager') || jobTitle.includes('director') || jobTitle.includes('lead')) template = aiTemplates['manager'];
+                else if (jobTitle.includes('designer') || jobTitle.includes('artist') || jobTitle.includes('ui')) template = aiTemplates['designer'];
+                else if (jobTitle.includes('marketing') || jobTitle.includes('sales')) template = aiTemplates['marketing'];
+
+                // Fill placeholders
+                const cleanTitle = document.getElementById('jobTitle').value || "Professional";
+                const finalText = template.replace('[Job Title]', cleanTitle).replace('[Years]', '5');
+                
+                summaryBox.value = finalText;
+                resumeData.summary = finalText;
+                updatePreview();
+                
+                btn.innerHTML = originalText;
+                lucide.createIcons();
+            }, 800);
+        }
+
+        // --- RESUME BUILDER LOGIC ---
+        let resumeData = JSON.parse(localStorage.getItem('resumeData')) || {
+            fullName: 'Alexander Pierce',
+            jobTitle: 'Senior Software Engineer',
+            email: 'alex.pierce@example.com', 
+            phone: '+1 (555) 123-4567', 
+            location: 'San Francisco, CA',
+            linkedin: 'linkedin.com/in/alexpierce',
+            summary: 'Innovative Senior Software Engineer with 7+ years of experience in building scalable web applications. Expert in React, Node.js, and Cloud Infrastructure. Committed to writing clean, maintainable code and mentoring junior developers.',
+            skills: 'JavaScript (ES6+), React, Node.js, TypeScript, AWS, Docker, Kubernetes, GraphQL, System Design, Agile Leadership',
+            experience: [
+                { company: 'TechFlow Solutions', role: 'Staff Engineer', date: '2022 - Present', desc: 'Leading a team of 10 engineers. Re-architected core legacy systems reducing latency by 40%.' },
+                { company: 'CloudNexus', role: 'Senior Developer', date: '2018 - 2022', desc: 'Developed microservices using Go and Node.js. Implemented CI/CD pipelines.' }
+            ],
+            education: [
+                { school: 'Stanford University', degree: 'M.S. Computer Science', date: '2018' },
+                { school: 'UC Berkeley', degree: 'B.S. Software Engineering', date: '2016' }
+            ],
+            settings: { template: 'modern', color: '#2563eb', font: "'Inter', sans-serif" }
+        };
+
+        function addExperience() { resumeData.experience.push({company:'', role:'', date:'', desc:''}); renderForms(); updatePreview(); }
+        function addEducation() { resumeData.education.push({school:'', degree:'', date:''}); renderForms(); updatePreview(); }
+        function removeEntry(type, i) { resumeData[type].splice(i, 1); renderForms(); updatePreview(); }
+
+        // NEW AI EXPERIENCE GENERATOR
+        function generateExperienceDesc(index) {
+            const role = resumeData.experience[index].role.toLowerCase();
+            const btn = document.getElementById(`ai-btn-${index}`);
+            
+            if(!role) {
+                alert("Please enter a Role Title first!");
+                return;
+            }
+
+            // Loading state
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i>`;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                let desc = "";
+                
+                if (role.includes('developer') || role.includes('engineer') || role.includes('coder')) {
+                     desc = "Designed and maintained scalable code, improving application performance by 20%. Collaborated with cross-functional teams to define features and ship high-quality software. Debugged complex issues and implemented robust testing solutions to ensure stability.";
+                } else if (role.includes('manager') || role.includes('lead') || role.includes('director')) {
+                     desc = "Oversaw daily operations and managed a team of professionals to meet quarterly goals. Developed strategic initiatives that increased productivity and operational efficiency. Mentored junior staff and fostered a culture of continuous improvement.";
+                } else if (role.includes('designer') || role.includes('ui') || role.includes('ux')) {
+                     desc = "Conceptualized and executed visual assets for digital and print media. Conducted user research to inform design decisions and enhance user experience. Collaborated with developers to ensure design fidelity in the final product.";
+                } else if (role.includes('sales') || role.includes('marketing')) {
+                     desc = "Executed targeted marketing campaigns that generated a 15% increase in leads. Analyzed market trends to identify new business opportunities and optimize strategies. Built and maintained strong relationships with key clients and stakeholders.";
+                } else if (role.includes('intern') || role.includes('student')) {
+                     desc = "Assisted senior team members with daily tasks and project research. Gained hands-on experience in industry standard tools and methodologies. Contributed to team meetings and documentation efforts.";
+                } else {
+                     desc = "Demonstrated strong organizational skills while managing multiple tasks effectively. Collaborated with team members to achieve project milestones on time. Utilized problem-solving abilities to resolve challenges and improve workflow processes.";
+                }
+
+                resumeData.experience[index].desc = desc;
+                renderForms(); // Re-render to show new text
+                updatePreview();
+            }, 800);
+        }
+
+        function renderForms() {
+            document.getElementById('fullName').value = resumeData.fullName;
+            document.getElementById('jobTitle').value = resumeData.jobTitle;
+            document.getElementById('email').value = resumeData.email;
+            document.getElementById('phone').value = resumeData.phone;
+            document.getElementById('location').value = resumeData.location || '';
+            document.getElementById('linkedin').value = resumeData.linkedin || '';
+            document.getElementById('summary').value = resumeData.summary;
+            document.getElementById('skills').value = resumeData.skills;
+            document.getElementById('templateSelect').value = resumeData.settings.template;
+            document.getElementById('themeColor').value = resumeData.settings.color;
+            document.getElementById('fontSelect').value = resumeData.settings.font;
+
+            const expList = document.getElementById('experience-list');
+            expList.innerHTML = resumeData.experience.map((e, i) => `
+                <div class="p-4 bg-white border border-slate-200 rounded-xl relative shadow-sm hover:shadow-md transition group">
+                    <button onclick="removeEntry('experience', ${i})" class="absolute top-2 right-2 text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <input value="${e.company}" oninput="resumeData.experience[${i}].company=this.value;updatePreview()" placeholder="Company" class="w-full bg-transparent border-b border-transparent hover:border-slate-200 focus:border-blue-500 text-sm font-bold outline-none">
+                        <input value="${e.date}" oninput="resumeData.experience[${i}].date=this.value;updatePreview()" placeholder="Date" class="w-full bg-transparent border-b border-transparent hover:border-slate-200 focus:border-blue-500 text-xs text-right outline-none text-slate-500">
+                    </div>
+                    <input value="${e.role}" oninput="resumeData.experience[${i}].role=this.value;updatePreview()" placeholder="Role Title" class="w-full bg-transparent border-b border-transparent hover:border-slate-200 focus:border-blue-500 text-xs mb-2 font-medium text-blue-600 outline-none">
+                    
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-[10px] font-bold uppercase text-slate-400">Description</label>
+                        <button id="ai-btn-${i}" onclick="generateExperienceDesc(${i})" class="text-[10px] font-bold text-blue-600 hover:bg-blue-50 px-2 py-1 rounded-full flex items-center gap-1 transition border border-blue-100">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> AI Write
+                        </button>
+                    </div>
+                    <textarea oninput="resumeData.experience[${i}].desc=this.value;updatePreview()" placeholder="Description..." class="w-full bg-slate-50 border border-slate-100 rounded p-2 text-xs text-slate-600 outline-none resize-none focus:bg-white focus:border-blue-200" rows="3">${e.desc}</textarea>
+                </div>
+            `).join('');
+            
+            const eduList = document.getElementById('education-list');
+            eduList.innerHTML = resumeData.education.map((e, i) => `
+                <div class="p-4 bg-white border border-slate-200 rounded-xl relative shadow-sm hover:shadow-md transition group">
+                    <button onclick="removeEntry('education', ${i})" class="absolute top-2 right-2 text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <div class="grid grid-cols-2 gap-2 mb-1">
+                        <input value="${e.school}" oninput="resumeData.education[${i}].school=this.value;updatePreview()" placeholder="School" class="w-full bg-transparent border-b border-transparent hover:border-slate-200 focus:border-blue-500 text-sm font-bold outline-none">
+                        <input value="${e.date}" oninput="resumeData.education[${i}].date=this.value;updatePreview()" placeholder="Year" class="w-full bg-transparent border-b border-transparent hover:border-slate-200 focus:border-blue-500 text-xs text-right outline-none text-slate-500">
+                    </div>
+                    <input value="${e.degree}" oninput="resumeData.education[${i}].degree=this.value;updatePreview()" placeholder="Degree" class="w-full bg-transparent text-xs text-slate-600 outline-none">
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function updatePreview() {
+            const canvas = document.getElementById('resume-canvas');
+            // Sync Data
+            resumeData.fullName = document.getElementById('fullName').value;
+            resumeData.jobTitle = document.getElementById('jobTitle').value;
+            resumeData.email = document.getElementById('email').value;
+            resumeData.phone = document.getElementById('phone').value;
+            resumeData.location = document.getElementById('location').value;
+            resumeData.linkedin = document.getElementById('linkedin').value;
+            resumeData.summary = document.getElementById('summary').value;
+            resumeData.skills = document.getElementById('skills').value;
+            resumeData.settings.template = document.getElementById('templateSelect').value;
+            resumeData.settings.color = document.getElementById('themeColor').value;
+            resumeData.settings.font = document.getElementById('fontSelect').value;
+
+            // Apply Global Styles
+            document.documentElement.style.setProperty('--primary', resumeData.settings.color);
+            canvas.className = 'tmpl-' + resumeData.settings.template;
+            canvas.style.fontFamily = resumeData.settings.font;
+
+            const t = resumeData.settings.template;
+            const skillsArr = resumeData.skills.split(',').filter(s => s.trim() !== '');
+
+            // Helper for Icons
+            const iconMail = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
+            const iconPhone = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+
+            // Common HTML Blocks
+            const contactHTML = `
+                <div class="flex flex-wrap gap-3 text-xs opacity-80 mt-2">
+                    <span class="flex items-center gap-1">${iconMail} ${resumeData.email}</span>
+                    <span class="flex items-center gap-1">${iconPhone} ${resumeData.phone}</span>
+                    ${resumeData.location ? `<span class="flex items-center gap-1">📍 ${resumeData.location}</span>` : ''}
+                    ${resumeData.linkedin ? `<span class="flex items-center gap-1">🔗 ${resumeData.linkedin}</span>` : ''}
+                </div>`;
+            
+            const skillsTags = `<div class="flex flex-wrap gap-2 mt-2">${skillsArr.map(s => `<span class="bg-slate-100 text-slate-700 px-2 py-1 text-[10px] rounded font-semibold tracking-wide border border-slate-200">${s.trim()}</span>`).join('')}</div>`;
+            const skillsList = `<ul style="list-style:disc; margin-left:15px; font-size:12px;">${skillsArr.map(s => `<li>${s.trim()}</li>`).join('')}</ul>`;
+            
+            const expHTML = resumeData.experience.map(e => `
+                <div class="mb-5">
+                    <div class="flex justify-between items-baseline mb-1">
+                        <h3 class="font-bold text-sm">${e.role}</h3>
+                        <span class="text-xs opacity-60 font-mono">${e.date}</span>
+                    </div>
+                    <div class="text-xs font-semibold opacity-70 mb-2">${e.company}</div>
+                    <p class="text-xs leading-relaxed opacity-90">${e.desc}</p>
+                </div>
+            `).join('');
+
+            const eduHTML = resumeData.education.map(e => `
+                <div class="mb-3">
+                    <div class="flex justify-between items-baseline">
+                        <h3 class="font-bold text-xs">${e.school}</h3>
+                        <span class="text-[10px] opacity-60">${e.date}</span>
+                    </div>
+                    <div class="text-xs opacity-80">${e.degree}</div>
+                </div>
+            `).join('');
+
+            // --- TEMPLATE RENDERING ---
+            let html = '';
+
+            if (t === 'modern') {
+                html = `
+                    <div class="sidebar">
+                        <div class="mb-10 text-center">
+                            <!-- Placeholder for Photo could go here -->
+                        </div>
+                        <div class="mb-8">
+                            <h2 class="text-xs font-bold uppercase tracking-widest mb-4 border-b pb-2" style="color:var(--primary)">Contact</h2>
+                            <div class="text-xs flex flex-col gap-2 opacity-80">
+                                <div>${resumeData.email}</div>
+                                <div>${resumeData.phone}</div>
+                                <div>${resumeData.location}</div>
+                                <div>${resumeData.linkedin}</div>
+                            </div>
+                        </div>
+                        <div class="mb-8">
+                            <h2 class="text-xs font-bold uppercase tracking-widest mb-4 border-b pb-2" style="color:var(--primary)">Education</h2>
+                            ${eduHTML}
+                        </div>
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-widest mb-4 border-b pb-2" style="color:var(--primary)">Skills</h2>
+                            <div class="flex flex-wrap gap-2">${skillsArr.map(s => `<span class="bg-white text-[10px] px-2 py-1 rounded shadow-sm">${s.trim()}</span>`).join('')}</div>
+                        </div>
+                    </div>
+                    <div class="main">
+                        <header class="mb-8">
+                            <h1 class="text-4xl font-black uppercase text-slate-800 tracking-tight leading-none mb-2">${resumeData.fullName}</h1>
+                            <p class="text-lg font-medium" style="color:var(--primary)">${resumeData.jobTitle}</p>
+                            <p class="text-sm mt-4 opacity-80 leading-relaxed">${resumeData.summary}</p>
+                        </header>
+                        <section>
+                            <h2 class="text-sm font-bold uppercase tracking-widest mb-6 flex items-center gap-2" style="color:var(--primary)">
+                                <span class="w-8 h-1 bg-current rounded-full"></span> Experience
+                            </h2>
+                            ${expHTML}
+                        </section>
+                    </div>`;
+            } 
+            else if (t === 'creative') {
+                html = `
+                    <header>
+                        <h1 class="text-5xl font-bold mb-2">${resumeData.fullName}</h1>
+                        <p class="text-xl opacity-90 tracking-widest uppercase font-light border-l-4 border-white pl-3">${resumeData.jobTitle}</p>
+                    </header>
+                    <div class="content">
+                        <div class="left-col">
+                            <div class="mb-8">
+                                <h2 class="text-xl font-bold mb-4 italic text-slate-400">Profile</h2>
+                                <p class="text-sm leading-relaxed">${resumeData.summary}</p>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold mb-6 italic text-slate-400">Experience</h2>
+                                ${resumeData.experience.map(e => `
+                                    <div class="mb-6 border-l-2 pl-4" style="border-color:var(--primary)">
+                                        <h3 class="font-bold text-lg">${e.role}</h3>
+                                        <div class="text-xs font-bold uppercase text-slate-400 mb-2">${e.company} | ${e.date}</div>
+                                        <p class="text-sm opacity-80">${e.desc}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="right-col space-y-8">
+                            <div>
+                                <h2 class="font-bold border-b-2 border-slate-200 pb-2 mb-4">Details</h2>
+                                <div class="text-xs space-y-2 opacity-70">
+                                    <div class="font-bold">Email</div><div>${resumeData.email}</div>
+                                    <div class="font-bold mt-2">Phone</div><div>${resumeData.phone}</div>
+                                    <div class="font-bold mt-2">Location</div><div>${resumeData.location}</div>
+                                </div>
+                            </div>
+                            <div>
+                                <h2 class="font-bold border-b-2 border-slate-200 pb-2 mb-4">Skills</h2>
+                                <div class="flex flex-col gap-1 text-xs font-semibold opacity-70">
+                                    ${skillsArr.map(s => `<span>• ${s.trim()}</span>`).join('')}
+                                </div>
+                            </div>
+                             <div>
+                                <h2 class="font-bold border-b-2 border-slate-200 pb-2 mb-4">Education</h2>
+                                ${eduHTML}
+                            </div>
+                        </div>
+                    </div>`;
+            }
+            else if (t === 'corporate') {
+                html = `
+                    <header class="text-center">
+                        <h1 class="text-3xl">${resumeData.fullName}</h1>
+                        <p class="font-bold text-sm tracking-widest mt-1">${resumeData.jobTitle.toUpperCase()}</p>
+                        <div class="text-xs mt-3 flex justify-center gap-3">
+                            <span>${resumeData.location}</span> | <span>${resumeData.phone}</span> | <span>${resumeData.email}</span>
+                        </div>
+                    </header>
+                    <div>
+                        <h2>Professional Summary</h2>
+                        <p class="text-sm mt-3 text-justify leading-relaxed">${resumeData.summary}</p>
+                    </div>
+                    <div>
+                        <h2>Professional Experience</h2>
+                        <div class="mt-4">
+                            ${resumeData.experience.map(e => `
+                                <div class="mb-4">
+                                    <div class="flex justify-between font-bold text-sm">
+                                        <span>${e.company}</span>
+                                        <span>${e.date}</span>
+                                    </div>
+                                    <div class="text-xs italic mb-1">${e.role}</div>
+                                    <ul style="list-style:disc; margin-left:20px; font-size:12px;">
+                                        <li>${e.desc}</li>
+                                    </ul>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-8 mt-6">
+                        <div>
+                            <h2>Education</h2>
+                            <div class="mt-3">${eduHTML}</div>
+                        </div>
+                        <div>
+                            <h2>Core Competencies</h2>
+                            <div class="mt-3 text-xs leading-6">${skillsArr.join(' • ')}</div>
+                        </div>
+                    </div>`;
+            }
+            else if (t === 'ats') {
+                html = `
+                    <h1>${resumeData.fullName.toUpperCase()}</h1>
+                    <div class="contact-line">
+                        ${resumeData.location} • ${resumeData.phone} • ${resumeData.email} • ${resumeData.linkedin}
+                    </div>
+                    
+                    <h2>Professional Summary</h2>
+                    <p style="font-size:12px; margin-top:10px;">${resumeData.summary}</p>
+
+                    <h2>Work Experience</h2>
+                    ${resumeData.experience.map(e => `
+                        <div style="margin-top:15px;">
+                            <div style="font-weight:bold; font-size:14px;">${e.company}</div>
+                            <div style="display:flex; justify-content:space-between; font-size:12px; font-style:italic;">
+                                <span>${e.role}</span>
+                                <span>${e.date}</span>
+                            </div>
+                            <p style="font-size:12px; margin-top:5px;">• ${e.desc}</p>
+                        </div>
+                    `).join('')}
+
+                    <h2>Education</h2>
+                    ${resumeData.education.map(e => `
+                        <div style="margin-top:10px; font-size:12px;">
+                            <b>${e.school}</b>, ${e.degree} (${e.date})
+                        </div>
+                    `).join('')}
+
+                    <h2>Skills</h2>
+                    <p style="font-size:12px; margin-top:5px;">${resumeData.skills}</p>
+                `;
+            }
+            else if (t === 'executive') {
+                html = `
+                    <div class="top-bar">
+                        <h1 class="text-4xl font-bold uppercase tracking-wider">${resumeData.fullName}</h1>
+                        <p class="text-xl font-light text-slate-300 mt-2">${resumeData.jobTitle}</p>
+                    </div>
+                    <div class="content grid grid-cols-3 gap-10">
+                        <div class="col-span-2">
+                             <h2 class="font-bold text-lg uppercase tracking-widest">Executive Profile</h2>
+                             <p class="text-sm leading-7 mt-4 text-slate-600 mb-8">${resumeData.summary}</p>
+
+                             <h2 class="font-bold text-lg uppercase tracking-widest">Career History</h2>
+                             <div class="mt-6 space-y-6">
+                                ${resumeData.experience.map(e => `
+                                    <div>
+                                        <h3 class="font-bold text-lg text-slate-800">${e.company}</h3>
+                                        <div class="flex justify-between items-center border-b border-slate-200 pb-1 mb-2">
+                                            <span class="font-medium text-slate-600">${e.role}</span>
+                                            <span class="text-xs font-bold text-slate-400">${e.date}</span>
+                                        </div>
+                                        <p class="text-sm text-slate-600">${e.desc}</p>
+                                    </div>
+                                `).join('')}
+                             </div>
+                        </div>
+                        <div class="bg-slate-50 p-6 h-fit rounded-lg border border-slate-100">
+                            <h2 class="font-bold text-sm uppercase tracking-widest mb-4">Contact</h2>
+                            <div class="text-xs space-y-3 mb-8 text-slate-600">
+                                <div class="flex gap-2 items-center"><i data-lucide="mail" class="w-3"></i> ${resumeData.email}</div>
+                                <div class="flex gap-2 items-center"><i data-lucide="phone" class="w-3"></i> ${resumeData.phone}</div>
+                                <div class="flex gap-2 items-center"><i data-lucide="map-pin" class="w-3"></i> ${resumeData.location}</div>
+                            </div>
+                            
+                            <h2 class="font-bold text-sm uppercase tracking-widest mb-4">Education</h2>
+                            <div class="mb-8">${eduHTML}</div>
+
+                            <h2 class="font-bold text-sm uppercase tracking-widest mb-4">Expertise</h2>
+                            <div class="flex flex-wrap gap-2">${skillsArr.map(s => `<span class="text-xs border border-slate-300 px-2 py-1 rounded text-slate-600">${s.trim()}</span>`).join('')}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (t === 'bold') {
+                html = `
+                    <div class="main">
+                        <header class="border-b-4 border-black pb-6 mb-10">
+                            <h1 style="color:var(--primary)">${resumeData.fullName}</h1>
+                            <p class="text-2xl font-bold text-slate-800 tracking-tighter">${resumeData.jobTitle.toUpperCase()}</p>
+                            <p class="mt-4 text-sm font-medium opacity-60 max-w-md">${resumeData.summary}</p>
+                        </header>
+                        
+                        <h3 class="text-xl font-black uppercase mb-6 flex items-center gap-2"><span class="bg-black text-white w-8 h-8 flex items-center justify-center rounded text-sm">01</span> Experience</h3>
+                        <div class="space-y-8 pl-4 border-l-2 border-slate-100">
+                             ${resumeData.experience.map(e => `
+                                <div class="relative">
+                                    <div class="absolute -left-[21px] top-1 w-3 h-3 rounded-full" style="background:var(--primary)"></div>
+                                    <h4 class="text-lg font-bold">${e.role}</h4>
+                                    <div class="text-sm font-bold opacity-40 mb-2">${e.company} // ${e.date}</div>
+                                    <p class="text-sm opacity-80">${e.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="sidebar">
+                         <div class="mb-12">
+                            <h3 class="text-lg font-black uppercase mb-4 opacity-50">Connect</h3>
+                            <div class="text-sm space-y-2 font-medium">
+                                <div>${resumeData.email}</div>
+                                <div>${resumeData.phone}</div>
+                                <div>${resumeData.location}</div>
+                            </div>
+                         </div>
+                         <div class="mb-12">
+                            <h3 class="text-lg font-black uppercase mb-4 opacity-50">Skills</h3>
+                            <ul class="text-sm space-y-2 font-medium">
+                                ${skillsArr.map(s => `<li>${s.trim()}</li>`).join('')}
+                            </ul>
+                         </div>
+                         <div>
+                            <h3 class="text-lg font-black uppercase mb-4 opacity-50">Education</h3>
+                            ${resumeData.education.map(e => `<div class="mb-4 text-sm"><div class="font-bold">${e.school}</div><div class="opacity-70">${e.degree}</div></div>`).join('')}
+                         </div>
+                    </div>
+                `;
+            }
+            else if (t === 'academic') {
+                html = `
+                    <h1>${resumeData.fullName}</h1>
+                    <div class="meta">${resumeData.email} | ${resumeData.phone} | ${resumeData.location}</div>
+                    
+                    <h2>Education</h2>
+                    ${resumeData.education.map(e => `<div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:13px;"><span><strong>${e.school}</strong>, ${e.degree}</span><span>${e.date}</span></div>`).join('')}
+                    
+                    <h2>Research Interests & Skills</h2>
+                    <p style="font-size:13px; margin-bottom:20px;">${resumeData.skills}</p>
+
+                    <h2>Professional Experience</h2>
+                    ${resumeData.experience.map(e => `
+                        <div style="margin-bottom:15px;">
+                            <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:14px;"><span>${e.role}</span><span>${e.date}</span></div>
+                            <div style="font-style:italic; font-size:13px; margin-bottom:5px;">${e.company}</div>
+                            <p style="font-size:13px;">${e.desc}</p>
+                        </div>
+                    `).join('')}
+                `;
+            }
+            else if (t === 'tech') {
+                html = `
+                    <h1><span class="bracket"></span> ${resumeData.fullName}</h1>
+                    <div style="color:#666; font-size:11px; margin-bottom:20px;">
+                        const profile = { title: "${resumeData.jobTitle}", location: "${resumeData.location}" }
+                    </div>
+                    
+                    <h2>System.Skills</h2>
+                    <div style="background:#eee; padding:10px; border-left:4px solid #999;">
+                        <code>${skillsArr.map(s => `"${s.trim()}"`).join(', ')}</code>
+                    </div>
+
+                    <h2>Git.Log(Experience)</h2>
+                    ${resumeData.experience.map(e => `
+                        <div style="margin-bottom:20px; padding-left:15px; border-left:1px dashed #ccc;">
+                            <div style="font-weight:bold; color:#333;">${e.role} <span style="color:var(--primary);">@ ${e.company}</span></div>
+                            <div style="font-size:10px; color:#888; margin-bottom:5px;">commit: ${e.date}</div>
+                            <div style="color:#444;">// ${e.desc}</div>
+                        </div>
+                    `).join('')}
+
+                    <h2>Education</h2>
+                    ${resumeData.education.map(e => `<div style="font-size:12px;">${e.degree} from ${e.school}</div>`).join('')}
+                `;
+            }
+            else if (t === 'compact') {
+                html = `
+                    <div style="border-bottom:4px solid var(--primary); padding-bottom:10px; margin-bottom:15px;">
+                        <h1 style="color:var(--primary)">${resumeData.fullName}</h1>
+                        <div style="font-size:12px; font-weight:bold;">${resumeData.jobTitle} | ${resumeData.email} | ${resumeData.phone}</div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div>
+                            <h2>Experience</h2>
+                            ${resumeData.experience.map(e => `
+                                <div style="margin-bottom:10px;">
+                                    <div style="font-weight:bold; font-size:12px;">${e.role}</div>
+                                    <div style="font-size:10px; color:#666;">${e.company} | ${e.date}</div>
+                                    <p style="font-size:11px; line-height:1.3; margin-top:2px;">${e.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div>
+                             <h2>Summary</h2>
+                             <p style="font-size:11px; line-height:1.4;">${resumeData.summary}</p>
+                             
+                             <h2>Education</h2>
+                             ${resumeData.education.map(e => `<div style="font-size:11px; margin-bottom:5px;"><b>${e.school}</b><br>${e.degree}<br><span style="color:#666; font-size:10px;">${e.date}</span></div>`).join('')}
+
+                             <h2>Skills</h2>
+                             <div style="font-size:11px; line-height:1.4;">${resumeData.skills}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            else {
+                // Minimal (Default)
+                html = `
+                    <div class="max-w-2xl mx-auto">
+                        <div class="text-center mb-12">
+                            <h1 class="text-4xl font-bold mb-2 tracking-tight">${resumeData.fullName}</h1>
+                            <p class="text-md text-slate-500 font-medium uppercase tracking-widest mb-4">${resumeData.jobTitle}</p>
+                            ${contactHTML}
+                        </div>
+                        
+                        <div class="mb-10">
+                            <h3 class="text-xs font-bold uppercase text-slate-400 mb-4 pb-2 border-b">About</h3>
+                            <p class="text-sm leading-7 text-slate-700">${resumeData.summary}</p>
+                        </div>
+
+                        <div class="mb-10">
+                            <h3 class="text-xs font-bold uppercase text-slate-400 mb-6 pb-2 border-b">Experience</h3>
+                            ${resumeData.experience.map(e => `
+                                <div class="mb-6 grid grid-cols-4 gap-4">
+                                    <div class="col-span-1 text-xs font-bold text-slate-400 mt-1">${e.date}</div>
+                                    <div class="col-span-3">
+                                        <h4 class="font-bold text-sm text-slate-800">${e.role}</h4>
+                                        <div class="text-xs font-medium text-blue-600 mb-2">${e.company}</div>
+                                        <p class="text-sm text-slate-600 leading-relaxed">${e.desc}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-8">
+                             <div>
+                                <h3 class="text-xs font-bold uppercase text-slate-400 mb-4 pb-2 border-b">Education</h3>
+                                ${eduHTML}
+                             </div>
+                             <div>
+                                <h3 class="text-xs font-bold uppercase text-slate-400 mb-4 pb-2 border-b">Skills</h3>
+                                ${skillsTags}
+                             </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            canvas.innerHTML = html;
+            localStorage.setItem('resumeData', JSON.stringify(resumeData));
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('resume-canvas');
+            const opt = {
+                margin: 0,
+                filename: `${resumeData.fullName.replace(/\s+/g, '_')}_Resume.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        function resetData() {
+            if(confirm("Reset all data?")) {
+                localStorage.removeItem('resumeData');
+                location.reload();
+            }
+        }
+
+        window.onload = () => {
+            renderForms();
+            updatePreview();
+        };
+    </script>
+</body>
+</html>
